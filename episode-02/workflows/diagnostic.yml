@@ -1,0 +1,26 @@
+# Exemple de l'épisode 2 : diagnostic automatique quand la CI échoue.
+# Inactif ici : copiez-le dans .github/workflows/ pour l'activer.
+# "Tests" doit être le nom (name:) de votre workflow de tests.
+name: Diagnostic
+on:
+  workflow_run:
+    workflows: ["Tests"]
+    types: [completed]
+jobs:
+  diagnostic:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic pytest
+      - working-directory: projet_demo
+        run: |
+          python ../episode-02/agent.py "Pourquoi les tests échouent ?" \
+            >> "$GITHUB_STEP_SUMMARY"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

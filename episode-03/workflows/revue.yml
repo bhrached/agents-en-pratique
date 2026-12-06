@@ -1,0 +1,26 @@
+# Exemple de l'épisode 3 : une revue postée en commentaire de chaque PR.
+# Inactif ici : copiez-le dans .github/workflows/ pour l'activer.
+name: Revue IA
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  revue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic
+      - run: python episode-03/revue.py "origin/$BASE" > revue.md
+        env:
+          BASE: ${{ github.base_ref }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: gh pr comment "$PR" --body-file revue.md
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}

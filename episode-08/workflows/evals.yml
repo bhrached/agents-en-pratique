@@ -1,0 +1,18 @@
+# Exemple de l'épisode 8 : relancer les évaluations quand l'agent change.
+# Inactif ici : copiez-le dans .github/workflows/ pour l'activer.
+name: Evals agent
+on:
+  pull_request:
+    paths: ["episode-08/**"]
+jobs:
+  evaluer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic pytest
+      - run: pytest episode-08/evals -v
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

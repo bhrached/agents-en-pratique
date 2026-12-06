@@ -1,0 +1,19 @@
+# Tous les épisodes
+anthropic
+pytest
+requests
+
+# Épisode 4 : webhook
+fastapi
+uvicorn
+httpx  # pour les tests du webhook
+
+# Épisode 5 : données
+google-cloud-bigquery
+streamlit
+
+# Épisode 6 : orchestration (dans votre environnement Airflow)
+# apache-airflow>=3.0
+
+# Épisode 7 : traçage Datadog LLM Observability
+ddtrace
