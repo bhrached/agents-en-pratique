@@ -15,6 +15,21 @@ Huit épisodes pour construire des agents utiles au quotidien d'une équipe IT :
 | 7 | Observer et maîtriser les coûts | [`episode-07`](episode-07) | Logs JSON et monitor Datadog sur la dépense |
 | 8 | Sécuriser et évaluer | [`episode-08`](episode-08) | Évaluations relancées dans la CI à chaque PR |
 
+## Les carrousels
+
+Les slides de chaque épisode, en PDF, sont dans [`slides/`](slides) :
+
+| # | Carrousel |
+|---|---|
+| 1 | [Votre premier agent en Python](slides/episode-01-votre-premier-agent-en-python.pdf) |
+| 2 | [Les outils](slides/episode-02-les-outils.pdf) |
+| 3 | [Un agent qui relit vos PR](slides/episode-03-un-agent-qui-relit-vos-pr.pdf) |
+| 4 | [Un agent d'astreinte](slides/episode-04-un-agent-dastreinte.pdf) |
+| 5 | [Un agent qui interroge vos données](slides/episode-05-un-agent-qui-interroge-vos-donnees.pdf) |
+| 6 | [Orchestrer plusieurs agents](slides/episode-06-orchestrer-plusieurs-agents.pdf) |
+| 7 | [Observer et maîtriser les coûts](slides/episode-07-observer-et-maitriser-les-couts.pdf) |
+| 8 | [Sécuriser et évaluer](slides/episode-08-securiser-et-evaluer.pdf) |
+
 ## Démarrer
 
 ```bash
