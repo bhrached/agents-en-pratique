@@ -11,7 +11,7 @@ RACINE = Path(__file__).resolve().parents[1]
 DEMO = RACINE / "projet_demo"
 # Les modules de chaque épisode portent les mêmes noms : on les recharge
 LOCAUX = {"agent", "outils", "outils_ops", "outils_data", "agent_astreinte",
-          "agent_data", "agents", "revue", "securite", "suivi", "slack", "app"}
+          "agent_data", "agents", "revue", "diagnostic_ci", "securite", "suivi", "slack", "app"}
 
 os.environ.setdefault("ANTHROPIC_API_KEY", "test")
 os.environ.setdefault("PRIX_ENTREE", "3")

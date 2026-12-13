@@ -1,0 +1,28 @@
+# Exemple de l'épisode 2 : le workflow de tests, qui publie son rapport.
+# Inactif ici : copiez-le dans .github/workflows/ pour l'activer.
+# Aucun secret ici : ce job exécute le code de la branche, peut-être une PR externe.
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projet_demo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # pas de jeton laissé dans .git/config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      # Le rapport servira à l'agent : il n'aura rien à relancer
+      - run: pytest -q > rapport.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: projet_demo/rapport.txt

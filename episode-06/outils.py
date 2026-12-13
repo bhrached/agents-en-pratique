@@ -19,7 +19,16 @@ def lire_fichier(chemin: str) -> str:
 
 
 def lancer_tests() -> str:
-    r = subprocess.run(["pytest", "-q"], capture_output=True, text=True)
+    """Lance pytest et renvoie la fin du résultat.
+
+    Attention : ce n'est PAS un outil en lecture seule. Lancer les tests,
+    c'est exécuter le code du projet, avec les droits du processus.
+    On le lance donc sans hériter de l'environnement (clé d'API, jetons…),
+    et jamais sur du code non fiable (PR externe) : voir l'épisode 8.
+    """
+    env = {"PATH": os.environ.get("PATH", ""), "LANG": "C.UTF-8"}
+    r = subprocess.run(["pytest", "-q", "-p", "no:cacheprovider"],
+                       capture_output=True, text=True, env=env)
     return r.stdout[-2000:]
 
 

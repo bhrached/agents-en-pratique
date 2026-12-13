@@ -7,7 +7,7 @@ Huit épisodes pour construire des agents utiles au quotidien d'une équipe IT :
 | # | Épisode | Dossier | Exemple d'intégration |
 |---|---|---|---|
 | 1 | Votre premier agent | [`episode-01`](episode-01) | L'agent lancé en ligne de commande |
-| 2 | Les outils | [`episode-02`](episode-02) | Diagnostic automatique quand la CI échoue (GitHub Actions) |
+| 2 | Les outils | [`episode-02`](episode-02) | Diagnostic automatique quand la CI échoue, sans exécuter la branche (GitHub Actions) |
 | 3 | Un agent qui relit vos PR | [`episode-03`](episode-03) | Revue postée en commentaire de chaque PR |
 | 4 | Un agent d'astreinte | [`episode-04`](episode-04) | Alerte Datadog → webhook FastAPI → diagnostic sur Slack |
 | 5 | Un agent qui interroge vos données | [`episode-05`](episode-05) | Application Streamlit sur BigQuery |
@@ -67,6 +67,8 @@ Aucun prix n'est écrit dans le code. Pour l'épisode 7, renseignez `PRIX_ENTREE
 ## Sécurité
 
 - Les agents n'exécutent que les outils que vous leur donnez, et ces outils sont bornés (dossier du projet, lecture seule, plafond BigQuery).
+- `lancer_tests` n'est **pas** un outil en lecture seule : lancer des tests, c'est exécuter le code du projet, avec les droits du processus. Il est lancé sans hériter des variables d'environnement (clé d'API, jetons), mais ce n'est pas un bac à sable.
+- En CI, le job qui détient la clé d'API **n'exécute jamais le code testé** : le workflow `Tests` (sans secret) publie son rapport, et l'agent se contente de le lire avec le code (`episode-02/workflows/`). Il ne tourne pas pour une PR venant d'un fork, avec un jeton GitHub en lecture seule et `persist-credentials: false`.
 - Toute action qui modifie quelque chose demande une validation humaine (épisode 8).
 - Ne commitez jamais votre `.env`.
 

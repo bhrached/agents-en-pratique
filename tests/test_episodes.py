@@ -37,6 +37,32 @@ def test_ep2_une_exception_devient_is_error(charger):
     assert resultat["is_error"] is True
 
 
+def test_ep2_lancer_tests_n_herite_pas_des_secrets(charger, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-secret")
+    monkeypatch.setenv("GITHUB_TOKEN", "ghs_secret")
+    o = charger(2, "outils")
+    vu = {}
+
+    def faux_run(cmd, **kw):
+        vu.update(kw["env"])
+        return SimpleNamespace(stdout="1 failed")
+    monkeypatch.setattr(o.subprocess, "run", faux_run)
+    o.lancer_tests()
+    assert "ANTHROPIC_API_KEY" not in vu and "GITHUB_TOKEN" not in vu
+
+
+def test_ep2_diagnostic_ci_ne_peut_rien_executer(charger, tmp_path):
+    m = charger(2, "diagnostic_ci")
+    assert {o["name"] for o in m.OUTILS_CI} == {"lire_fichier", "lire_rapport"}
+    # même si le modèle réclame lancer_tests, il est refusé
+    m.client = FauxClient(reponse(appel("lancer_tests")),
+                          reponse(texte("Je lis le rapport.")))
+    m.diagnostic()
+    resultat = m.client.appels[1]["messages"][-1]["content"][0]
+    assert resultat["is_error"] is True
+    assert "non autorisé" in resultat["content"]
+
+
 # --- Épisode 3 : sortie structurée -----------------------------------------
 
 def test_ep3_revue_forcee_et_formatee(charger):

@@ -1,26 +1,43 @@
 # Exemple de l'épisode 2 : diagnostic automatique quand la CI échoue.
 # Inactif ici : copiez-le dans .github/workflows/ pour l'activer.
-# "Tests" doit être le nom (name:) de votre workflow de tests.
+#
+# Sécurité : ce job détient la clé d'API (secret). Il ne doit donc jamais
+# exécuter le code de la branche testée :
+#   - l'agent lit le rapport publié par « Tests » et le code, sans rien lancer ;
+#   - il ne tourne pas pour une PR venant d'un fork (workflow_run aurait
+#     sinon accès aux secrets avec du code externe) ;
+#   - jeton GitHub minimal, et pas laissé dans .git/config.
 name: Diagnostic
 on:
   workflow_run:
     workflows: ["Tests"]
     types: [completed]
+permissions:
+  contents: read
+  actions: read  # pour télécharger l'artefact du run « Tests »
 jobs:
   diagnostic:
-    if: github.event.workflow_run.conclusion == 'failure'
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: rapport-tests
+          path: projet_demo
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install anthropic pytest
+      - run: pip install anthropic
+      # L'agent lit le rapport et le code : il n'exécute rien
       - working-directory: projet_demo
-        run: |
-          python ../episode-02/agent.py "Pourquoi les tests échouent ?" \
-            >> "$GITHUB_STEP_SUMMARY"
+        run: python ../episode-02/diagnostic_ci.py >> "$GITHUB_STEP_SUMMARY"
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
